@@ -1,0 +1,48 @@
+diff --git a/zpool_influxdb.c b/zpool_influxdb.c
+index a735db2..122fd36 100644
+--- a/zpool_influxdb.c
++++ b/zpool_influxdb.c
+@@ -118,8 +118,9 @@ struct zpool_handle {
+  * caller is responsible for freeing result
+  */
+ char *
+-escape_string(char *s) {
+-	char *c, *d;
++escape_string(const char *s) {
++	const char *c;
++	char *d;
+ 	char *t = (char *) malloc(ZFS_MAX_DATASET_NAME_LEN * 2);
+ 	if (t == NULL) {
+ 		fprintf(stderr, "error: cannot allocate memory\n");
+@@ -255,7 +256,7 @@ print_scan_status(nvlist_t *nvroot, const char *pool_name) {
+ 	    MASK_UINT64(remaining_time),
+ 	    MASK_UINT64(ps->pss_start_time),
+ 	    MASK_UINT64(ps->pss_to_examine),
+-	    MASK_UINT64(ps->pss_to_process)
++	    MASK_UINT64(ps->pss_processed)
+ 	);
+ 	(void) printf("%lu\n", timestamp);
+ 	return (0);
+@@ -268,7 +269,7 @@ print_scan_status(nvlist_t *nvroot, const char *pool_name) {
+ char *
+ get_vdev_name(nvlist_t *nvroot, const char *parent_name) {
+     static char vdev_name[256];
+-    char *vdev_type = NULL;
++    const char *vdev_type = NULL;
+     uint64_t vdev_id = 0;
+ 
+     if (nvlist_lookup_string(nvroot, ZPOOL_CONFIG_TYPE,
+@@ -303,10 +304,10 @@ get_vdev_name(nvlist_t *nvroot, const char *parent_name) {
+ char *
+ get_vdev_desc(nvlist_t *nvroot, const char *parent_name) {
+     static char vdev_desc[2 * MAXPATHLEN];
+-    char *vdev_type = NULL;
++    const char *vdev_type = NULL;
+     uint64_t vdev_id = 0;
+     char vdev_value[MAXPATHLEN];
+-    char *vdev_path = NULL;
++    const char *vdev_path = NULL;
+     char *s, *t;
+ 
+     if (nvlist_lookup_string(nvroot, ZPOOL_CONFIG_TYPE, &vdev_type) != 0) {
+
